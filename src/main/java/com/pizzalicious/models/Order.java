@@ -45,6 +45,7 @@ public class Order {
     // Consider an order valid if it has at least one pizza,
     // or if it has no pizzas but includes a drink or garlic knots
     public boolean isValidForCheckout() {
+        // handle an empty order as invalid
         if (items.isEmpty()) {return false;}
 
         // anyMatch() triggers short-circuit behavior
