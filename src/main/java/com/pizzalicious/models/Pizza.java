@@ -140,6 +140,8 @@ public class Pizza implements OrderItem {
         return size.basePrice + toppingsTotal + extraToppingsTotal;
     }
 
+    // useful description?
+    // consider categorized tabular itemized pricing
     @Override
     public String getDescription() {
         return String.format(
