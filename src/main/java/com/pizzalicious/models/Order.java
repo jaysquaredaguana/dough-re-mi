@@ -41,4 +41,17 @@ public class Order {
                 .mapToDouble(OrderItem::getPrice)
                 .sum();
     }
+
+    // Consider an order valid if it has at least one pizza,
+    // or if it has no pizzas but includes a drink or garlic knots
+    public boolean isValidForCheckout() {
+        if (items.isEmpty()) {return false;}
+
+        // anyMatch() triggers short-circuit behavior
+        boolean hasPizza = items.stream().anyMatch(item -> item instanceof Pizza);
+        boolean hasDrinkOrKnots = items.stream()
+                .anyMatch(item -> item instanceof Drink || item instanceof GarlicKnots);
+
+        return hasPizza || hasDrinkOrKnots;
+    }
 }
