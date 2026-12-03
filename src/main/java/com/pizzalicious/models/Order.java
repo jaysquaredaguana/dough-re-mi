@@ -34,4 +34,11 @@ public class Order {
 
         reversedItems.forEach(item -> System.out.println("- " + item.getDescription()));
     }
+
+    // Calculate total by summing each item's getPrice()
+    public double calculateTotal() {
+        return items.stream()
+                .mapToDouble(OrderItem::getPrice)
+                .sum();
+    }
 }
