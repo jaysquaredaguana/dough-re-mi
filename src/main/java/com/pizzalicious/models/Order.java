@@ -1,6 +1,7 @@
 package com.pizzalicious.models;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -18,5 +19,19 @@ public class Order {
     // getter using defensive copy approach
     public List<OrderItem> getItems() {
         return new ArrayList<>(this.items); // return new list wrapping original elements
+    }
+
+    public void displayItemsNewestFirst() {
+        // early return for first edge case: empty order
+        if (items.isEmpty()) {
+            System.out.println("(No items in order yet)");
+            return;
+        }
+
+        // Create a quick copy so we don't mutate the original private list
+        List<OrderItem> reversedItems = new ArrayList<>(items);
+        Collections.reverse(reversedItems);
+
+        reversedItems.forEach(item -> System.out.println("- " + item.getDescription()));
     }
 }
