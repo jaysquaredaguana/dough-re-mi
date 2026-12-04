@@ -1,6 +1,7 @@
 package com.pizzalicious.ui;
 
 import com.pizzalicious.models.Drink;
+import com.pizzalicious.models.GarlicKnots;
 import com.pizzalicious.models.Order;
 import com.pizzalicious.util.ReceiptManager;
 
@@ -41,7 +42,7 @@ public class Main {
             order.displayItemsNewestFirst(); // sorted order display call
             System.out.printf("Current Total: $%.2f%n", order.calculateTotal()); // dynamic running total header
 
-            System.out.println("\nOrder Menu:");
+            System.out.println("\nOrder Screen:");
             System.out.println("1) Add Pizza");
             System.out.println("2) Add Drink");
             System.out.println("3) Add Garlic Knots");
@@ -109,6 +110,11 @@ public class Main {
         System.out.println("Drink added to order!");
     }
 
-    private static void addGarlicKnots(Order order) {}
+    // Create and add GarlicKnots to the current order
+    private static void addGarlicKnots(Order order) {
+        order.addItem(new GarlicKnots());
+        System.out.println("Garlic Knots ($1.50) added to order!");
+    }
+
     private static void handleCheckout(Order order) {}
 }
