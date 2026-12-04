@@ -1,11 +1,13 @@
 package com.pizzalicious.ui;
 
 import com.pizzalicious.models.Pizza;
+import com.pizzalicious.models.Pizza.Topping;
 import com.pizzalicious.models.Pizza.ToppingCategory;
 import com.pizzalicious.models.Pizza.CrustType;
 import com.pizzalicious.models.Pizza.PizzaSize;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
 
@@ -59,9 +61,69 @@ public class PizzaMenu {
         return pizza;
     }
 
-    private static PizzaSize selectSize(Scanner read) {return PizzaSize.MEDIUM;}
-    private static CrustType selectCrust(Scanner read) {return CrustType.REGULAR;}
-    private static void selectToppingsByCategory(Scanner read, Pizza pizza, ToppingCategory category, String title) {}
+    private static PizzaSize selectSize(Scanner read) {
+        System.out.println("Select Pizza Size:");
+        PizzaSize[] sizes = PizzaSize.values(); // array made from enum
+
+        // display size options
+        for (int i = 0; i < sizes.length; i++) {
+            System.out.printf("%d) %s ($%.2f)%n", i + 1, sizes[i].label, sizes[i].basePrice);
+        }
+
+        System.out.print("Choice: ");
+        int index = parseChoice(read.nextLine(), sizes.length, 1); // input validation
+        return sizes[index];
+    }
+
+    private static CrustType selectCrust(Scanner read) {
+        System.out.println("Select Crust Type:");
+        CrustType[] crusts = CrustType.values();
+
+        // display crust options
+        for (int i = 0; i < crusts.length; i++) {
+            System.out.printf("%d) %s%n", i + 1, crusts[i].label);
+        }
+
+        System.out.print("Choice: ");
+        int index = parseChoice(read.nextLine(), crusts.length, 1);
+        return crusts[index];
+    }
+
+    private static void selectToppingsByCategory(Scanner read, Pizza pizza, ToppingCategory category, String title) {
+        // able to stream arrays into list interface
+        List<Topping> options = Arrays.stream(Topping.values())
+                .filter(t -> t.category == category)
+                .toList();
+
+        boolean adding = true;
+        while (adding) {
+            System.out.println("\nSelect " + title + " (0 to finish):");
+
+            // display category options
+            for (int i = 0; i < options.size(); i++) {
+                System.out.printf("%d) %s%n", i + 1, options.get(i).label);
+            }
+
+            System.out.print("Choice: ");
+            String input = read.nextLine().trim();
+
+            if ("0".equals(input)) {
+                adding = false;
+            } else {
+                int index = parseChoice(input, options.size(), -1); // input validation
+                if (index >= 0) {
+                    Topping chosen = options.get(index);
+                    System.out.print("Add extra " + chosen.label + "? (y/n): ");
+                    // flag to indicate additional cost logic
+                    boolean isExtra = read.nextLine().trim().equalsIgnoreCase("y");
+                    pizza.addTopping(chosen, isExtra);
+                    System.out.println("Added " + chosen.label + (isExtra ? " (Extra)" : ""));
+                } else {
+                    System.out.println("Invalid choice.");
+                }
+            }
+        }
+    }
 
     // input validation method
     private static List<String> selectListOptions(Scanner read, List<String> options, String title) {
