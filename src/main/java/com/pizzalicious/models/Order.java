@@ -99,7 +99,7 @@ public class Order {
     public String getReceiptText() {
         String header = """
                 ==============================================================
-                                    PIZZA-licious Receipt
+                                    DOUGH-RE-MI Receipt
                 ==============================================================
                 %-4s %-45s %10s
                 %s
