@@ -1,5 +1,7 @@
 package com.pizzalicious.models;
 
+import java.util.Objects;
+
 /**
  * Represents a drink order with size-based pricing and flavor.
  */
@@ -38,5 +40,20 @@ public class Drink implements OrderItem {
     @Override
     public String getDescription() {
         return String.format("%s %s Drink - $%.2f", size.label, flavor, getPrice());
+    }
+
+    // LinkedHashMap logic so drinks with the same Size and flavor automatically group their quantities
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Drink drink = (Drink) o;
+        return size == drink.size && Objects.equals(flavor.toLowerCase(), drink.flavor.toLowerCase());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(size, flavor.toLowerCase());
     }
 }
