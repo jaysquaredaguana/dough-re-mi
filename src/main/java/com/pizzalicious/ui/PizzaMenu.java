@@ -1,12 +1,11 @@
 package com.pizzalicious.ui;
 
-import com.pizzalicious.models.MargheritaPizza;
 import com.pizzalicious.models.Pizza;
 import com.pizzalicious.models.Pizza.Topping;
 import com.pizzalicious.models.Pizza.ToppingCategory;
 import com.pizzalicious.models.Pizza.CrustType;
 import com.pizzalicious.models.Pizza.PizzaSize;
-import com.pizzalicious.models.VeggiePizza;
+import com.pizzalicious.models.SignaturePizzas;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,22 +43,23 @@ public class PizzaMenu {
         System.out.println("3) Veggie (Signature - 8\" Personal)");
         System.out.print("Choice: ");
 
+        Pizza pizza;
         String typeChoice = read.nextLine().trim();
         if ("2".equals(typeChoice)) {
-            System.out.println("Margherita Pizza added to order!");
-            return new MargheritaPizza();
+            pizza = SignaturePizzas.margherita();
+            System.out.println("Starting with Signature Margherita. You may customize it further:");
         } else if ("3".equals(typeChoice)) {
-            System.out.println("Veggie Pizza added to order!");
-            return new VeggiePizza();
+            pizza = SignaturePizzas.veggie();
+            System.out.println("Starting with Signature Veggie. You may customize it further:");
+        } else {
+            PizzaSize size = selectSize(read);
+            CrustType crust = selectCrust(read);
+
+            System.out.print("Would you like stuffed crust? (y/n): ");
+            boolean stuffedCrust = read.nextLine().trim().equalsIgnoreCase("y");
+
+            pizza = new Pizza(size, crust, stuffedCrust);
         }
-
-        Pizza.PizzaSize size = selectSize(read);
-        Pizza.CrustType crust = selectCrust(read);
-
-        System.out.print("Would you like stuffed crust? (y/n): ");
-        boolean stuffedCrust = read.nextLine().trim().equalsIgnoreCase("y");
-
-        Pizza pizza = new Pizza(size, crust, stuffedCrust);
 
         selectToppingsByCategory(read, pizza, ToppingCategory.MEAT, "Meats");
         selectToppingsByCategory(read, pizza, ToppingCategory.CHEESE, "Cheeses");
@@ -73,7 +73,7 @@ public class PizzaMenu {
         List<String> chosenSides = selectListOptions(read, SIDES, "Sides");
         chosenSides.forEach(pizza::addSide);
 
-        System.out.println("Custom Pizza added to order!");
+        System.out.println("Pizza added to order!");
         return pizza;
     }
 
