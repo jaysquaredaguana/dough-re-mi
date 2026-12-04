@@ -1,10 +1,12 @@
 package com.pizzalicious.ui;
 
+import com.pizzalicious.models.MargheritaPizza;
 import com.pizzalicious.models.Pizza;
 import com.pizzalicious.models.Pizza.Topping;
 import com.pizzalicious.models.Pizza.ToppingCategory;
 import com.pizzalicious.models.Pizza.CrustType;
 import com.pizzalicious.models.Pizza.PizzaSize;
+import com.pizzalicious.models.VeggiePizza;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,6 +38,20 @@ public class PizzaMenu {
 
     public static Pizza buildPizza(Scanner read) {
         System.out.println("\n--- Add Pizza ---");
+        System.out.println("Select Pizza Type:");
+        System.out.println("1) Custom Pizza");
+        System.out.println("2) Margherita (Signature - 12\" Medium)");
+        System.out.println("3) Veggie (Signature - 8\" Personal)");
+        System.out.print("Choice: ");
+
+        String typeChoice = read.nextLine().trim();
+        if ("2".equals(typeChoice)) {
+            System.out.println("Margherita Pizza added to order!");
+            return new MargheritaPizza();
+        } else if ("3".equals(typeChoice)) {
+            System.out.println("Veggie Pizza added to order!");
+            return new VeggiePizza();
+        }
 
         Pizza.PizzaSize size = selectSize(read);
         Pizza.CrustType crust = selectCrust(read);
@@ -57,7 +73,7 @@ public class PizzaMenu {
         List<String> chosenSides = selectListOptions(read, SIDES, "Sides");
         chosenSides.forEach(pizza::addSide);
 
-        System.out.println("Pizza added to order!");
+        System.out.println("Custom Pizza added to order!");
         return pizza;
     }
 
