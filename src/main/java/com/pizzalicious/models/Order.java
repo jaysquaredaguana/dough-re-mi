@@ -57,6 +57,7 @@ public class Order {
         return hasPizza || hasDrinkOrKnots;
     }
 
+    // receipt formatter for an order so that checkout and saved receipts show consistent order details and totals
     public String getReceiptText() {
         StringBuilder sb = new StringBuilder();
         // create header
