@@ -1,9 +1,9 @@
 package com.pizzalicious.models;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 /**
  * Manages a customer's order, including items, validation, and total calculation.
@@ -12,9 +12,19 @@ public class Order {
     // use interface to reference collection to allow all items that implement
     private final List<OrderItem> items = new ArrayList<>();
 
+    // experiment with LinkedHashMap
+    private final Map<OrderItem, Integer> itemQuantities = new LinkedHashMap<>();
+
     // add new items through specific manager method
     public void addItem(OrderItem item) {
-        items.add(item);
+        addItem(item, 1); // adds quantity 1
+    }
+
+    // overloaded method to handle quantity increment
+    public void addItem(OrderItem item, int quantity) {
+        if (quantity > 0) {
+            itemQuantities.merge(item, quantity, Integer::sum);
+        }
     }
 
     // getter using defensive copy approach
@@ -22,24 +32,42 @@ public class Order {
         return new ArrayList<>(this.items); // return new list wrapping original elements
     }
 
+    // hashmap usage
+    public Map<OrderItem, Integer> getItemQuantities() {
+        return new LinkedHashMap<>(itemQuantities);
+    }
+
     public void displayItemsNewestFirst() {
         // early return for first edge case: empty order
-        if (items.isEmpty()) {
-            System.out.println("(No items in order yet)");
+        if (itemQuantities.isEmpty()) {
+            System.out.println("  (No items in order yet)");
             return;
         }
 
-        // Create a quick copy so we don't mutate the original private list
-        List<OrderItem> reversedItems = new ArrayList<>(items);
-        Collections.reverse(reversedItems);
+        // table with headers
+        System.out.printf("  %-4s %-45s %10s%n", "Qty", "Item", "Subtotal");
+        System.out.println("  " + "-".repeat(62));
 
-        reversedItems.forEach(item -> System.out.println("- " + item.getDescription()));
+        getEntriesNewestFirst()
+                .map(entry -> {
+                    OrderItem item = entry.getKey();
+                    int qty = entry.getValue();
+
+                    // Extracts only the first line of the description to prevent multi-line
+                    // text from breaking the strict receipt column alignments.
+                    String firstLine = item.getDescription().split("\\R")[0];
+
+                    return String.format("  %-4d %-45s $%9.2f", qty, firstLine, item.getPrice() * qty);
+                })
+                .forEach(System.out::println);
+
     }
 
     // Calculate total by summing each item's getPrice()
     public double calculateTotal() {
-        return items.stream()
-                .mapToDouble(OrderItem::getPrice)
+        return itemQuantities.entrySet().stream()
+                // price multiplied by quantity value
+                .mapToDouble(entry -> entry.getKey().getPrice() * entry.getValue())
                 .sum();
     }
 
@@ -47,37 +75,49 @@ public class Order {
     // or if it has no pizzas but includes a drink or garlic knots
     public boolean isValidForCheckout() {
         // handle an empty order as invalid
-        if (items.isEmpty()) {return false;}
+        if (itemQuantities.isEmpty()) {
+            return false;
+        }
 
         // anyMatch() triggers short-circuit behavior
-        boolean hasPizza = items.stream().anyMatch(item -> item instanceof Pizza);
-        boolean hasDrinkOrKnots = items.stream()
+        boolean hasPizza = itemQuantities.keySet().stream()
+                .anyMatch(item -> item instanceof Pizza);
+        boolean hasDrinkOrKnots = itemQuantities.keySet().stream()
                 .anyMatch(item -> item instanceof Drink || item instanceof GarlicKnots);
 
         return hasPizza || hasDrinkOrKnots;
     }
 
-    // receipt formatter for an order so that checkout and saved receipts show consistent order details and totals
-    public String getReceiptText() {
-        StringBuilder sb = new StringBuilder();
-        // create header
-        sb.append("=== DOUGH-RE-MI Receipt ===\n");
-
-        // Create a temporary copy to reverse safely
-        List<OrderItem> reversedItems = new ArrayList<>(items);
-        Collections.reverse(reversedItems);
-
-        String itemsText = reversedItems.stream()
-                .map(OrderItem::getDescription)
-                // join items with a newline and ensure a trailing newline
-                .collect(Collectors.joining("\n", "", "\n"));
-
-        // create the collected list of items
-        sb.append(itemsText);
-        // create price total footer with calculated total
-        sb.append(String.format("TOTAL: $%.2f%n", calculateTotal()));
-
-        return sb.toString();
+    // stream helper
+    private Stream<Map.Entry<OrderItem, Integer>> getEntriesNewestFirst() {
+        List<Map.Entry<OrderItem, Integer>> entries = new ArrayList<>(itemQuantities.entrySet());
+        return IntStream.range(0, entries.size())
+                .mapToObj(i -> entries.get(entries.size() - 1 - i));
     }
 
+    // receipt formatter for an order so that checkout and saved receipts show consistent order details and totals
+    public String getReceiptText() {
+        String header = """
+                ==============================================================
+                                    PIZZA-licious Receipt
+                ==============================================================
+                %-4s %-45s %10s
+                %s
+                """.formatted("Qty", "Item", "Subtotal", "-".repeat(62));
+
+        String body = getEntriesNewestFirst()
+                .map(entry -> {
+                    OrderItem item = entry.getKey();
+                    int qty = entry.getValue();
+                    double subtotal = item.getPrice() * qty;
+                    return String.format("%-4d %s%n%51s $%9.2f%n%s%n",
+                            qty, item.getDescription(), "Line Subtotal:", subtotal, "-".repeat(62));
+                })
+                .collect(Collectors.joining());
+
+        String footer = String.format("%51s $%9.2f%n==============================================================%n",
+                "TOTAL:", calculateTotal());
+
+        return header + body + footer;
+    }
 }
