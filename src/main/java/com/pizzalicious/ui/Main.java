@@ -53,7 +53,7 @@ public class Main {
             String choice = read.nextLine().trim();
             switch (choice) {
                 case "1" -> {
-                    // TODO: Implement Add Pizza wizard in Step 8
+                    // TODO: Implement Add Pizza wizard
                     System.out.println("Add Pizza selected (coming in next step).");
                 }
                 case "2" -> addDrink(order);
