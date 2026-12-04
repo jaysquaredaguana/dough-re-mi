@@ -116,5 +116,30 @@ public class Main {
         System.out.println("Garlic Knots ($1.50) added to order!");
     }
 
-    private static void handleCheckout(Order order) {}
+    private static void handleCheckout(Order order) {
+        System.out.println("\n=== Checkout ===");
+        // Method handles display of all order details, every pizza with all toppings, and the total
+        System.out.println(order.getReceiptText());
+
+        // Continuous loop until a valid choice (1 or 2) is entered
+        while (true) { // Offer confirmation and cancellation
+            System.out.println("1) Confirm");
+            System.out.println("2) Cancel");
+            System.out.print("Select an option: ");
+
+            String choice = read.nextLine().trim();
+
+            if ("1".equals(choice)) { // On confirmation of a valid order, save a receipt
+                receiptManager.saveReceipt(order);
+                System.out.println("Order confirmed! Returning to Home Screen.");
+                break; // Exit the loop and return
+            } else if ("2".equals(choice)) {
+                System.out.println("Order cancelled. Returning to Home Screen.");
+                break; // Exit the loop and return
+            } else {
+                // Clearly enforce instructions to provide loop exit
+                System.out.println("\n[Error] Invalid option. Please enter 1 to Confirm or 2 to Cancel.\n");
+            }
+        }
+    }
 }
