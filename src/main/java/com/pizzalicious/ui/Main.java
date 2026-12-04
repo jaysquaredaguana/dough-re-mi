@@ -1,5 +1,6 @@
 package com.pizzalicious.ui;
 
+import com.pizzalicious.models.Drink;
 import com.pizzalicious.models.Order;
 import com.pizzalicious.util.ReceiptManager;
 
@@ -74,7 +75,40 @@ public class Main {
         }
     }
 
-    private static void addDrink(Order order) {}
+    private static void addDrink(Order order) {
+        System.out.println("\n--- Add Drink ---");
+
+        Drink.Size size = null;
+
+        // Continuous loop until a valid size is selected
+        while (size == null) {
+            System.out.println("1) Small ($2.00)");
+            System.out.println("2) Medium ($2.50)");
+            System.out.println("3) Large ($3.00)");
+            System.out.print("Select size: ");
+
+            size = switch (read.nextLine().trim()) {
+                case "1" -> Drink.Size.SMALL;
+                case "2" -> Drink.Size.MEDIUM;
+                case "3" -> Drink.Size.LARGE;
+                default -> {
+                    System.out.println("\n[Error] Invalid size selection. Please pick 1, 2, or 3.\n");
+                    yield null; // Keeps the loop going by leaving size as null
+                }
+            };
+        }
+
+        System.out.print("Enter drink flavor (e.g., Cola, Sprite, Lemonade): ");
+        String flavor = read.nextLine().trim();
+        if (flavor.isEmpty()) { // handle empty choice with a default assignment
+            flavor = "Cola";
+        }
+
+        // Create and add the correctly sized Drink to the order
+        order.addItem(new Drink(size, flavor));
+        System.out.println("Drink added to order!");
+    }
+
     private static void addGarlicKnots(Order order) {}
     private static void handleCheckout(Order order) {}
 }
