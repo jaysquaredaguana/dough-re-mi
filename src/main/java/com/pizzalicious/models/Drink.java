@@ -5,7 +5,7 @@ package com.pizzalicious.models;
  */
 public class Drink implements OrderItem {
     // PUBLIC ENUM: Anyone can see and use these states
-    public enum DrinkSize {
+    public enum Size {
         SMALL(2.00, "Small"),
         MEDIUM(2.50, "Medium"),
         LARGE(3.00, "Large");
@@ -15,17 +15,17 @@ public class Drink implements OrderItem {
         public final double price;
         public final String label;
 
-        DrinkSize(double price, String label) {
+        Size(double price, String label) {
             this.price = price;
             this.label = label;
         }
     }
 
     // PRIVATE INSTANCE VARIABLE: Only this class can change its actual state
-    private final DrinkSize size;
+    private final Size size;
     private final String flavor;
 
-    public Drink(DrinkSize size, String flavor) {
+    public Drink(Size size, String flavor) {
         this.size = size;
         this.flavor = flavor;
     }
