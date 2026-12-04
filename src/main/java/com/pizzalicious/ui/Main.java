@@ -15,7 +15,7 @@ public class Main {
         boolean running = true;
 
         while (running) {
-            System.out.println("\n=== DOUGH-RE-MI Order Terminal ===");
+            System.out.println("\n=== DOUGH-RE-MI Pizza Parlor ===");
             System.out.println("1) New Order");
             System.out.println("0) Exit");
             System.out.print("Select an option: ");
@@ -52,10 +52,7 @@ public class Main {
 
             String choice = read.nextLine().trim();
             switch (choice) {
-                case "1" -> {
-                    // TODO: Implement Add Pizza wizard
-                    System.out.println("Add Pizza selected (coming in next step).");
-                }
+                case "1" -> order.addItem(PizzaMenu.buildPizza(read));
                 case "2" -> addDrink(order);
                 case "3" -> addGarlicKnots(order);
                 case "4" -> {
