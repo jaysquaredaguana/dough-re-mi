@@ -44,23 +44,14 @@ public class Order {
             return;
         }
 
-        // table with headers
-        System.out.printf("  %-4s %-45s %10s%n", "Qty", "Item", "Subtotal");
-        System.out.println("  " + "-".repeat(62));
-
         getEntriesNewestFirst()
                 .map(entry -> {
                     OrderItem item = entry.getKey();
                     int qty = entry.getValue();
-
-                    // Extracts only the first line of the description to prevent multi-line
-                    // text from breaking the strict receipt column alignments.
-                    String firstLine = item.getDescription().split("\\R")[0];
-
-                    return String.format("  %-4d %-45s $%9.2f", qty, firstLine, item.getPrice() * qty);
+                    return String.format("%dx %s%n   Subtotal: $%.2f%n",
+                            qty, item.getDescription(), item.getPrice() * qty);
                 })
                 .forEach(System.out::println);
-
     }
 
     // Calculate total by summing each item's getPrice()
