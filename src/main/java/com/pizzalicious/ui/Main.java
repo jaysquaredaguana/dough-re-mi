@@ -1,5 +1,6 @@
 package com.pizzalicious.ui;
 
+import com.pizzalicious.models.Order;
 import com.pizzalicious.util.ReceiptManager;
 
 import java.util.Scanner;
@@ -31,6 +32,49 @@ public class Main {
     }
 
     private static void startNewOrder() {
+        Order order = new Order();
+        boolean ordering = true;
 
+        while (ordering) {
+            System.out.println("\n--- Current Order (Newest First) ---");
+            order.displayItemsNewestFirst(); // sorted order display call
+            System.out.printf("Current Total: $%.2f%n", order.calculateTotal()); // dynamic running total header
+
+            System.out.println("\nOrder Menu:");
+            System.out.println("1) Add Pizza");
+            System.out.println("2) Add Drink");
+            System.out.println("3) Add Garlic Knots");
+            System.out.println("4) Checkout");
+            System.out.println("0) Cancel Order");
+            System.out.print("Select an option: ");
+
+            String choice = read.nextLine().trim();
+            switch (choice) {
+                case "1" -> {
+                    // TODO: Implement Add Pizza wizard in Step 8
+                    System.out.println("Add Pizza selected (coming in next step).");
+                }
+                case "2" -> addDrink(order);
+                case "3" -> addGarlicKnots(order);
+                case "4" -> {
+                    if (!order.isValidForCheckout()) { // required order validation
+                        System.out.println("Order with 0 pizzas must include at least one drink or garlic knots.");
+                    } else {
+                        handleCheckout(order);
+                        ordering = false; // conclude ordering stage and exit loop
+                    }
+                }
+                case "0" -> { // Cancel the in-progress order and return to the home screen
+                    System.out.println("Order canceled. Returning to Home Screen.");
+                    ordering = false;
+                }
+                // Handle invalid input without crashing and continue loop
+                default -> System.out.println("Invalid option. Please try again.");
+            }
+        }
     }
+
+    private static void addDrink(Order order) {}
+    private static void addGarlicKnots(Order order) {}
+    private static void handleCheckout(Order order) {}
 }
