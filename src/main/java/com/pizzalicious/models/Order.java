@@ -3,6 +3,7 @@ package com.pizzalicious.models;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Manages a customer's order, including items, validation, and total calculation.
@@ -55,4 +56,27 @@ public class Order {
 
         return hasPizza || hasDrinkOrKnots;
     }
+
+    public String getReceiptText() {
+        StringBuilder sb = new StringBuilder();
+        // create header
+        sb.append("=== DOUGH-RE-MI Receipt ===\n");
+
+        // Create a temporary copy to reverse safely
+        List<OrderItem> reversedItems = new ArrayList<>(items);
+        Collections.reverse(reversedItems);
+
+        String itemsText = reversedItems.stream()
+                .map(OrderItem::getDescription)
+                // join items with a newline and ensure a trailing newline
+                .collect(Collectors.joining("\n", "", "\n"));
+
+        // create the collected list of items
+        sb.append(itemsText);
+        // create price total footer with calculated total
+        sb.append(String.format("TOTAL: $%.2f%n", calculateTotal()));
+
+        return sb.toString();
+    }
+
 }
