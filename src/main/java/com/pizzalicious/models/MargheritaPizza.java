@@ -5,7 +5,7 @@ package com.pizzalicious.models;
  * Mozzarella, Tomatoes, Basil, Marinara, and Olive Oil.
  */
 public class MargheritaPizza extends Pizza {
-    public MargheritaPizza() {
+    public MargheritaPizza() { // simply build constructed pizza
         super(PizzaSize.MEDIUM, CrustType.REGULAR, false);
         addTopping(Topping.MOZZARELLA, false);
         addTopping(Topping.TOMATOES, false);
