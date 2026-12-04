@@ -1,7 +1,10 @@
 package com.pizzalicious.models;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Represents a customizable pizza with PizzaSize, CrustType, stuffed crust option,
@@ -89,10 +92,10 @@ public class Pizza implements OrderItem {
     private final PizzaSize size;
     private final CrustType crust;
     private final boolean stuffedCrust;
-    private final List<Topping> toppings = new ArrayList<>();
-    private final List<Topping> extraToppings = new ArrayList<>();
-    private final List<String> sauces = new ArrayList<>();
-    private final List<String> sides = new ArrayList<>();
+    private final Map<Topping, Integer> toppings = new LinkedHashMap<>();
+    private final Map<Topping, Integer> extraToppings = new LinkedHashMap<>();
+    private final Map<String, Integer> sauces = new LinkedHashMap<>();
+    private final Map<String, Integer> sides = new LinkedHashMap<>();
 
     // constructor for base pizza
     public Pizza(PizzaSize size, CrustType crust, boolean stuffedCrust) {
@@ -103,45 +106,43 @@ public class Pizza implements OrderItem {
 
     // Topping enum categorized as regular and premium
     public void addTopping(Topping topping, boolean isExtra) {
-        // each list handled individually, keep price calculation separate
-        toppings.add(topping);
+        // each topping handled individually, keep price calculation separate
+        toppings.merge(topping, 1, Integer::sum);
         // extra toppings have their own prices to be calculated
         if (isExtra) {
-            extraToppings.add(topping);
+            extraToppings.merge(topping, 1, Integer::sum);
         }
     }
 
     public void addSauce(String sauce) {
-        sauces.add(sauce);
+        sauces.merge(sauce, 1, Integer::sum);
     }
 
     public void addSide(String side) {
-        sides.add(side);
+        sides.merge(side, 1, Integer::sum);
     }
 
     @Override
     public double getPrice() {
-        double toppingsTotal = toppings.stream()
-                .mapToDouble(t -> switch (t.category) {
-                    case MEAT -> size.meatPrice;
-                    case CHEESE -> size.cheesePrice;
+        double toppingsTotal = toppings.entrySet().stream()
+                .mapToDouble(e -> switch (e.getKey().category) {
+                    case MEAT -> size.meatPrice * e.getValue();
+                    case CHEESE -> size.cheesePrice * e.getValue();
                     case REGULAR -> 0.0;
                 })
                 .sum();
 
-        double extraToppingsTotal = extraToppings.stream()
-                .mapToDouble(t -> switch (t.category) {
-                    case MEAT -> size.extraMeatPrice;
-                    case CHEESE -> size.extraCheesePrice;
+        double extraTotal = extraToppings.entrySet().stream()
+                .mapToDouble(e -> switch (e.getKey().category) {
+                    case MEAT -> size.extraMeatPrice * e.getValue();
+                    case CHEESE -> size.extraCheesePrice * e.getValue();
                     case REGULAR -> 0.0;
                 })
                 .sum();
 
-        return size.basePrice + toppingsTotal + extraToppingsTotal;
+        return size.basePrice + toppingsTotal + extraTotal;
     }
 
-    // useful description?
-    // consider categorized tabular itemized pricing
     @Override
     public String getDescription() {
         return String.format(
@@ -151,7 +152,14 @@ public class Pizza implements OrderItem {
                         "  Sauces: %s%n" +
                         "  Sides: %s",
                 size.label, crust.label, stuffedCrust ? ", Stuffed" : "", getPrice(),
-                toppings, extraToppings, sauces, sides
+                formatMap(toppings), formatMap(extraToppings), formatMap(sauces), formatMap(sides)
         );
+    }
+
+    private <K> String formatMap(Map<K, Integer> map) {
+        if (map.isEmpty()) return "None";
+        return map.entrySet().stream()
+                .map(e -> e.getKey() + " x" + e.getValue())
+                .collect(Collectors.joining(", "));
     }
 }
